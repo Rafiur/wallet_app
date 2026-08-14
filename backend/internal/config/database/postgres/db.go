@@ -20,8 +20,8 @@ func NewPostgresDB() (*bun.DB, error) {
 		return nil, fmt.Errorf("config not initialized")
 	}
 
-	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable&search_path=%s",
-		conf.DBUser, conf.DBPass, conf.DBHost, conf.DBPort, conf.DBName, conf.DBSchema)
+	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s&search_path=%s",
+		conf.DBUser, conf.DBPass, conf.DBHost, conf.DBPort, conf.DBName, conf.DBSSLMode, conf.DBSchema)
 
 	sqldb := sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(dsn)))
 

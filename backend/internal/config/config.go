@@ -19,13 +19,14 @@ type Config struct {
 	RateLimitWindow time.Duration
 	RateLimitMax    int
 
-	DBHost   string
-	DBUser   string
-	DBPass   string
-	DBPort   string
-	DBName   string
-	DBSchema string
-	Debug    bool
+	DBHost    string
+	DBUser    string
+	DBPass    string
+	DBPort    string
+	DBName    string
+	DBSchema  string
+	DBSSLMode string
+	Debug     bool
 
 	LogDevelopment       bool
 	LogDisableCaller     bool
@@ -63,13 +64,14 @@ func Init() {
 		RateLimitWindow: rateLimitWindow,
 		RateLimitMax:    rateLimitMax,
 
-		DBHost:   getEnv("DBHOST", "localhost"),
-		DBUser:   getEnv("DBUSER", "postgres"),
-		DBPass:   getEnv("DBPASS", "admin1234"),
-		DBPort:   getEnv("DBPORT", "5432"),
-		DBName:   getEnv("DBNAME", "wallet_db"),
-		DBSchema: getEnv("DBSCHEMA", "public"),
-		Debug:    debug,
+		DBHost:    getEnv("DBHOST", "localhost"),
+		DBUser:    getEnv("DBUSER", "postgres"),
+		DBPass:    getEnv("DBPASS", "admin1234"),
+		DBPort:    getEnv("DBPORT", "5432"),
+		DBName:    getEnv("DBNAME", "wallet_db"),
+		DBSchema:  getEnv("DBSCHEMA", "public"),
+		DBSSLMode: getEnv("DBSSLMODE", "require"),
+		Debug:     debug,
 
 		LogDevelopment:       getEnv("LOG_DEVELOPMENT", "true") == "true",
 		LogDisableCaller:     getEnv("LOG_DISABLE_CALLER", "false") == "true",

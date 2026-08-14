@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: wallet-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    envVars:
+      - key: HTTP_ADDRESS
+        value: "8000"
+      - key: DBHOST
+        sync: false
+      - key: DBPORT
+        value: "5432"
+      - key: DBUSER
+        sync: false
+      - key: DBPASS
+        sync: false
+      - key: DBNAME
+        sync: false
+      - key: DBSCHEMA
+        value: public
+      - key: DBSSLMODE
+        value: require
+      - key: DEBUG
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_TTL
+        value: 15m
+      - key: JWT_REFRESH_TTL
+        value: 168h
+      - key: CORS_ORIGINS
+        sync: false
+      - key: RATE_LIMIT_WINDOW
+        value: 1m
+      - key: RATE_LIMIT_MAX
+        value: "120"
+      - key: LOG_ENCODING
+        value: json
+      - key: LOG_LEVEL
+        value: info

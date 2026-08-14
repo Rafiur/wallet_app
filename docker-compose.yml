@@ -37,6 +37,7 @@ services:
       DBPASS: ${DB_PASSWORD:-admin1234}
       DBNAME: wallet_db
       DBSCHEMA: public
+      DBSSLMODE: disable
       DEBUG: "false"
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       JWT_ACCESS_TTL: 15m
