@@ -37,6 +37,28 @@ type FilterTransactionListRequest struct {
 	//SortOrder string // "asc", "desc"
 }
 
+type FilterDocumentImportListRequest struct {
+	IDs    []string
+	UserID string // always set from the JWT, never from a query param
+	Kind   string // 'bank_statement', 'salary_certificate', ...
+	Status string // 'uploaded', 'parsing', 'parsed', 'committed', 'failed'
+
+	StartDate time.Time // on created_at
+	EndDate   time.Time
+}
+
+type FilterParsedEntryListRequest struct {
+	IDs          []string
+	DocumentID   string
+	UserID       string // always set from the JWT
+	ReviewStatus string // 'pending', 'accepted', 'rejected'
+	Direction    string // 'credit', 'debit'
+	Page         int    // one page of the source document; 0 = every page
+	// OnlyUncommitted restricts to entries that have not become a transaction
+	// yet — what a commit iterates over.
+	OnlyUncommitted bool
+}
+
 type FilterTransferListRequest struct {
 	IDs           []string  // filter by transfer ID
 	FromAccountID string    // filter by source account

@@ -33,6 +33,13 @@ type Config struct {
 	LogDisableStacktrace bool
 	LogEncoding          string
 	LogLevel             string
+
+	// Bangla PDF decoding sidecar (services/tax_parser). An empty URL leaves
+	// document import switched off; the rest of the wallet is unaffected.
+	TaxParserURL     string
+	TaxParserAPIKey  string
+	TaxParserTimeout time.Duration
+	TaxParserOCRLang string
 }
 
 var dynamicConfig *Config
@@ -53,6 +60,10 @@ func Init() {
 	}
 
 	debug, _ := strconv.ParseBool(getEnv("DEBUG", "false"))
+
+	// Generous by default: decoding is CPU-bound font surgery, and OCR over a
+	// long scanned statement legitimately runs for minutes.
+	taxParserTimeout, _ := time.ParseDuration(getEnv("TAX_PARSER_TIMEOUT", "5m"))
 
 	dynamicConfig = &Config{
 		ServerPort:    getEnv("HTTP_ADDRESS", "8000"),
@@ -78,6 +89,11 @@ func Init() {
 		LogDisableStacktrace: getEnv("LOG_DISABLE_STACKTRACE", "false") == "true",
 		LogEncoding:          getEnv("LOG_ENCODING", "json"),
 		LogLevel:             getEnv("LOG_LEVEL", "debug"),
+
+		TaxParserURL:     getEnv("TAX_PARSER_URL", ""),
+		TaxParserAPIKey:  getEnv("TAX_PARSER_API_KEY", ""),
+		TaxParserTimeout: taxParserTimeout,
+		TaxParserOCRLang: getEnv("TAX_PARSER_OCR_LANGS", "ben+eng"),
 	}
 }
 

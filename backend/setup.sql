@@ -169,6 +169,50 @@ CREATE TABLE cash_flow_summaries (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Document Imports table — one uploaded Bangla PDF (bank statement, salary
+-- certificate, ...) plus what the tax_parser sidecar made of it.
+-- Mirrors migrations/0001_tax_document_imports.sql; keep the two in sync.
+CREATE TABLE document_imports (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL DEFAULT 'bank_statement', -- 'bank_statement', 'salary_certificate', 'tds_certificate', ...
+    original_filename TEXT,
+    file_sha256 TEXT NOT NULL,
+    file_size_bytes BIGINT NOT NULL DEFAULT 0,
+    decode_route TEXT, -- type0 | bijoy | unicode | scanned | empty | unknown-encoding
+    font_family TEXT,
+    page_count INTEGER DEFAULT 0,
+    needs_ocr BOOLEAN DEFAULT false,
+    parser_job_id TEXT,
+    status TEXT NOT NULL DEFAULT 'uploaded', -- 'uploaded', 'parsing', 'parsed', 'committed', 'failed'
+    error_message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    parsed_at TIMESTAMP,
+    committed_at TIMESTAMP,
+    deleted_at TIMESTAMP
+);
+
+-- Parsed Entries table — STAGING. Nothing reaches transactions unreviewed.
+CREATE TABLE parsed_entries (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    document_id UUID NOT NULL REFERENCES document_imports(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    page INTEGER NOT NULL DEFAULT 1,
+    line_no INTEGER NOT NULL DEFAULT 0,
+    bbox JSONB, -- {x,y,w,h} in PDF points, for click-to-highlight on the page
+    raw_text TEXT NOT NULL, -- the decoded Bangla, verbatim; never overwritten
+    parsed_amount NUMERIC(18, 2), -- NUMERIC: these figures get filed with NBR
+    parsed_date DATE,
+    direction TEXT, -- 'credit' | 'debit'
+    counterparty TEXT,
+    suggested_category_id UUID REFERENCES expense_categories(id),
+    confidence REAL DEFAULT 0,
+    review_status TEXT NOT NULL DEFAULT 'pending', -- 'pending', 'accepted', 'rejected'
+    transaction_id UUID REFERENCES transactions(id), -- set on commit; the idempotency guard
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP
+);
+
 -- Sessions table
 CREATE TABLE sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -194,6 +238,17 @@ CREATE INDEX idx_account_currencies_account_id ON account_currencies(account_id)
 CREATE INDEX idx_cash_flow_summaries_user_id ON cash_flow_summaries(user_id);
 CREATE INDEX idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX idx_sessions_refresh_token ON sessions(refresh_token);
+CREATE INDEX idx_document_imports_user_id ON document_imports(user_id);
+CREATE INDEX idx_document_imports_status ON document_imports(status);
+CREATE INDEX idx_parsed_entries_document_id ON parsed_entries(document_id);
+CREATE INDEX idx_parsed_entries_user_id ON parsed_entries(user_id);
+CREATE INDEX idx_parsed_entries_review_status ON parsed_entries(review_status);
+
+-- Re-uploading the same statement must not double-post every transaction.
+-- Partial, so a soft-deleted import doesn't block a deliberate re-import.
+CREATE UNIQUE INDEX idx_document_imports_user_sha
+    ON document_imports(user_id, file_sha256)
+    WHERE deleted_at IS NULL;
 
 -- Default currencies
 INSERT INTO currencies (code, name, symbol) VALUES

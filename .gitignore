@@ -10,6 +10,12 @@
 node_modules/
 frontend/dist/
 
+# Python (services/tax_parser)
+.venv/
+__pycache__/
+*.pyc
+services/tax_parser/_work/
+
 # IDE
 .idea/
 .vscode/

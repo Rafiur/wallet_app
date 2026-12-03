@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Test-only. tests/test_decode_routes.py builds its own Bijoy and Type0 PDFs
+# from the bundled fonts, because the upstream corpus of real Bangladeshi
+# documents is not in this repository.
+reportlab>=4.0
+httpx>=0.27          # fastapi TestClient

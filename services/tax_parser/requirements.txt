@@ -1,0 +1,24 @@
+# Wallet app — Bangla PDF decoding sidecar.
+#
+# The `bangla_decoder` package is VENDORED in this directory (not installed
+# from anywhere), so there is no dependency on any other project. Its own
+# runtime deps are listed below under "decoder stack" and are all permissively
+# licensed (MPL-2.0 / MIT), matching the vendored code's MIT licence.
+
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.9        # required for multipart/form-data file uploads
+
+# --- decoder stack (bangla_decoder's own requirements) ---
+pikepdf>=8                     # PDF object model: embedded-font extraction + /ToUnicode inject
+pdfplumber>=0.11               # text extraction (honors injected /ToUnicode) + table finding
+fonttools>=4.0                 # font surgery (cmap/GSUB/glyf) — the Type0 rebuild
+
+# --- OCR fallback (only reached for the `scanned` route) ---
+pypdfium2>=4                   # page rasterization at 300 dpi
+pytesseract>=0.3.10            # REQUIRES the system Tesseract binary + ben/eng language data
+pillow>=10                     # image handling for the above
+
+# NOTE: python-docx / openpyxl are NOT listed. bangla_decoder.export imports
+# them lazily, so md/html/txt export works without them; add them here only if
+# the wallet app starts offering docx/xlsx export of tax workings.

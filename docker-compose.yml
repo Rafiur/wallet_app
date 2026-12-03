@@ -47,8 +47,28 @@ services:
       RATE_LIMIT_MAX: 120
       LOG_ENCODING: json
       LOG_LEVEL: info
+      TAX_PARSER_URL: http://tax_parser:8100
+      TAX_PARSER_API_KEY: ${TAX_PARSER_API_KEY:-dev-tax-parser-key}
     ports:
       - "8000:8000"
+    networks:
+      - wallet_net
+
+  # Bangla PDF decoding sidecar. Reachable only on wallet_net — no published
+  # port — because it accepts arbitrary PDFs from anyone who can reach it.
+  tax_parser:
+    build:
+      context: ./services/tax_parser
+      dockerfile: Dockerfile
+    container_name: wallet_tax_parser
+    restart: unless-stopped
+    environment:
+      TAX_PARSER_API_KEY: ${TAX_PARSER_API_KEY:-dev-tax-parser-key}
+      TAX_PARSER_WORK_DIR: /app/_work
+      TAX_PARSER_OCR_LANGS: ben+eng
+    # Tax documents never touch a persistent layer.
+    tmpfs:
+      - /app/_work:rw,noexec,nosuid,size=256m
     networks:
       - wallet_net
 
